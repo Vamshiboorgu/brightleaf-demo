@@ -23,7 +23,7 @@ if (!items.length) {
   const codes = getCodes();
   const sub = subtotal(items);
   const discount = discountAmount(sub, codes);
-  const shipping = shippingCost();
+  const shipping = shippingCost(sub - discount);
   const total = orderTotal(sub, discount, shipping);
   const session = getSession();
 

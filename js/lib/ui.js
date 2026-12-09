@@ -28,7 +28,10 @@ export async function renderChrome(active) {
         <button class="cart-button" type="button" id="cart-button">${cartIcon}<span class="cart-badge" id="cart-badge">${cartCount()}</span></button>
       </div>
     </header>`;
-  document.body.prepend(...header.children);
+  const banner = document.createElement("div");
+  banner.className = "banner";
+  banner.textContent = "Free shipping on orders over $50";
+  document.body.prepend(banner, ...header.children);
   document.getElementById("cart-button").addEventListener("click", () => { location.href = url("cart/"); });
   window.addEventListener("store-change", () => { document.getElementById("cart-badge").textContent = cartCount(); });
 

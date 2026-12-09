@@ -1,6 +1,6 @@
 import { renderChrome, url, toast, escapeHtml } from "../lib/ui.js";
 import { loadProducts } from "../lib/catalog.js";
-import { formatMoney, lineTotal, subtotal, discountAmount, tax, shippingCost } from "../lib/price.js";
+import { formatMoney, lineTotal, subtotal, discountAmount, tax, shippingCost, amountUntilFreeShipping } from "../lib/price.js";
 import { getCart, setCart, getCodes, setCodes } from "../lib/store.js";
 
 await renderChrome("cart/");
@@ -22,7 +22,8 @@ function render() {
   const sub = subtotal(items);
   const discount = discountAmount(sub, codes);
   const taxed = tax(sub - discount);
-  const shipping = shippingCost();
+  const shipping = shippingCost(sub - discount);
+  const remaining = amountUntilFreeShipping(sub - discount);
   container.innerHTML = `
     <h1>Your cart</h1>
     <div class="two-col">
@@ -34,7 +35,7 @@ function render() {
               <td>${escapeHtml(item.name)}</td>
               <td>${formatMoney(item.price)}</td>
               <td><input class="qty" type="number" min="1" value="${item.qty}" data-index="${index}" aria-label="Quantity for ${escapeHtml(item.name)}"></td>
-              <td>${formatMoney(lineTotal(item.price, item.qty))}</td>
+              <td>${formatMoney(lineTotal(item))}</td>
               <td><button class="btn small danger" type="button" data-remove="${index}">Remove</button></td>
             </tr>`).join("")}
           </tbody>
@@ -42,6 +43,7 @@ function render() {
       </div>
       <aside class="panel">
         <h2 style="margin-top:0">Order summary</h2>
+        <div class="notice ${remaining ? "info" : "ok"}">${remaining ? `Add ${formatMoney(remaining)} more for free shipping.` : "You've unlocked free shipping!"}</div>
         <form id="discount-form" class="field">
           <label for="discount-code">Discount code</label>
           <div style="display:flex;gap:8px"><input id="discount-code" placeholder="e.g. SAVE10"><button class="btn secondary" type="submit">Apply</button></div>
