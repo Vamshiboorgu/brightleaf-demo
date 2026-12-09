@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact · Brightleaf Home</title>
+  <meta name="description" content="Brightleaf Home: calm, natural goods for everyday living.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>">
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-root="../">
+  <main class="container">
+    <div class="panel" style="max-width:640px">
+      <h1>Contact us</h1>
+      <p class="lead">Questions about an order or a product? We reply within 24 hours.</p>
+      <div id="contact-result"></div>
+      <form id="contact-form" novalidate>
+        <div class="row">
+          <div class="field"><label for="contact-name">Name</label><input id="contact-name" name="name" autocomplete="name"></div>
+          <div class="field"><label for="contact-email">Email</label><input id="contact-email" name="email" type="email" autocomplete="email"></div>
+        </div>
+        <div class="field"><label for="contact-topic">Topic</label><select id="contact-topic" name="topic"><option>Order question</option><option>Product question</option><option>Returns</option><option>Other</option></select></div>
+        <div class="field"><label for="contact-message">Message</label><textarea id="contact-message" name="message"></textarea></div>
+        <div class="field"><label for="attachment">Attachment (optional)</label><input id="attachment" name="attachment" type="file" accept=".png,.pdf"><div class="hint">PDF or PNG, up to 2 MB.</div><div class="error" id="attachment-message"></div></div>
+        <button class="btn" type="submit">Send message</button>
+      </form>
+    </div>
+  </main>
+  <script type="module" src="../js/pages/contact.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "name": "Linen Throw Pillow",
+    "category": "living",
+    "price": 24.0,
+    "inStock": true,
+    "description": "Stonewashed linen cover with a feather insert. 50 \u00d7 50 cm.",
+    "image": "assets/img/p1.svg"
+  },
+  {
+    "id": 2,
+    "name": "Ceramic Table Lamp",
+    "category": "lighting",
+    "price": 54.99,
+    "inStock": true,
+    "description": "Hand-glazed ceramic base with a natural linen shade.",
+    "image": "assets/img/p2.svg"
+  },
+  {
+    "id": 3,
+    "name": "Oak Serving Board",
+    "category": "kitchen",
+    "price": 32.5,
+    "inStock": true,
+    "description": "Solid white oak, oiled finish. Perfect for cheese and bread.",
+    "image": "assets/img/p3.svg"
+  },
+  {
+    "id": 4,
+    "name": "Wool Area Rug",
+    "category": "living",
+    "price": 189.0,
+    "inStock": true,
+    "description": "Hand-woven New Zealand wool, 160 \u00d7 230 cm.",
+    "image": "assets/img/p4.svg"
+  },
+  {
+    "id": 5,
+    "name": "Glass Carafe",
+    "category": "kitchen",
+    "price": 18.75,
+    "inStock": true,
+    "description": "Mouth-blown borosilicate glass carafe, 1 litre.",
+    "image": "assets/img/carafe.png"
+  },
+  {
+    "id": 6,
+    "name": "Scented Candle Set",
+    "category": "living",
+    "price": 12.0,
+    "inStock": true,
+    "description": "Three soy candles: cedar, fig and sea salt.",
+    "image": "assets/img/p6.svg"
+  },
+  {
+    "id": 7,
+    "name": "Walnut Wall Clock",
+    "category": "decor",
+    "price": 64.0,
+    "inStock": false,
+    "description": "Silent sweep movement in a solid walnut frame.",
+    "image": "assets/img/p7.svg"
+  },
+  {
+    "id": 8,
+    "name": "Cotton Bath Towels",
+    "category": "bath",
+    "price": 100.0,
+    "inStock": true,
+    "description": "Set of four long-staple cotton towels.",
+    "image": "assets/img/p8.svg"
+  }
+]

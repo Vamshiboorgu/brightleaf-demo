@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Brightleaf Home</title>
+  <meta name="description" content="Brightleaf Home: calm, natural goods for everyday living.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>">
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-root="../">
+  <main class="container">
+    <div class="panel" style="max-width:440px;margin:0 auto">
+      <h1>Sign in</h1>
+      <p class="lead">Access your orders and saved details.</p>
+      <div class="notice info">Demo account: <strong>demo@brightleaf.test</strong> / <strong>Demo1234</strong></div>
+      <div id="login-message"></div>
+      <form id="login-form" novalidate>
+        <div class="field"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="username"></div>
+        <div class="field"><label for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password"></div>
+        <button class="btn" type="submit" style="width:100%">Sign in</button>
+      </form>
+    </div>
+  </main>
+  <script type="module" src="../js/pages/login.js"></script>
+</body>
+</html>
