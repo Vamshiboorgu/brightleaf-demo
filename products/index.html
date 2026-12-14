@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop · Brightleaf Home</title>
+  <meta name="description" content="Brightleaf Home: calm, natural goods for everyday living.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>">
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body data-root="../">
+  <main class="container">
+    <h1>Shop</h1>
+    <p class="lead">Everything in the Brightleaf collection.</p>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search products" aria-label="Search products" style="flex:1;min-width:200px">
+      <select id="category" aria-label="Category">
+        <option value="">All categories</option><option value="living">Living</option><option value="kitchen">Kitchen</option><option value="lighting">Lighting</option><option value="decor">Decor</option><option value="bath">Bath</option>
+      </select>
+      <select id="price-band" aria-label="Price">
+        <option value="">Any price</option><option value="under-50">Under $50</option><option value="50-plus">$50 and over</option>
+      </select>
+      <select id="sort" aria-label="Sort by">
+        <option value="">Featured</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name</option>
+      </select>
+    </div>
+    <p class="hint" id="result-count"></p>
+    <div class="grid" id="product-grid"></div>
+  </main>
+  <script type="module" src="../js/pages/products.js"></script>
+</body>
+</html>

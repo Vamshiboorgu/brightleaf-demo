@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brightleaf Home · Natural goods for everyday living</title>
+  <meta name="description" content="Brightleaf Home: calm, natural goods for everyday living.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body data-root="./">
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="tag">New season collection</span>
+        <h1>Calm, natural goods for everyday living</h1>
+        <p class="lead">Linen, oak, wool and glass, made by small studios and built to last.</p>
+        <a class="btn" href="products/">Shop the collection</a>
+        <a class="btn secondary" href="about/">Our story</a>
+      </div>
+      <img src="assets/img/hero.svg">
+    </section>
+    <h2>Featured products</h2>
+    <div class="grid" id="featured"></div>
+    <h2>Recommended for you</h2>
+    <p class="hint" id="recommendations">Loading recommendations…</p>
+    <section class="panel" style="margin-top:32px">
+      <h2 style="margin-top:0">The Brightleaf letter</h2>
+      <p class="lead">One email a month with new arrivals and care guides. No spam.</p>
+      <form id="newsletter" novalidate style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="newsletter-email" type="email" placeholder="you@example.com" aria-label="Email address" style="flex:1;min-width:220px">
+        <button class="btn subscribe" type="submit">Subscribe</button>
+      </form>
+      <p id="newsletter-message" class="hint"></p>
+    </section>
+  </main>
+  <script type="module" src="./js/pages/home.js"></script>
+</body>
+</html>

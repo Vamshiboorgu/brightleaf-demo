@@ -1,0 +1,10 @@
+{
+  "name": "brightleaf-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Brightleaf Home: a small static demo store used as a target for automated QA demos.",
+  "scripts": {
+    "start": "python -m http.server 8080"
+  }
+}

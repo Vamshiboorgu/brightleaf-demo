@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tests finished per second — vitest-viz style</title>
+<style>
+  /* From vitest-viz/src/template.html */
+  :root { --bg:#1c1c1c; --fg:#f2f2f2; --dim:#7d7d7d; --ok:#3dff6a; --bad:#ff4040; --pend:#383838; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.35 system-ui,sans-serif; display:grid; place-items:center; min-height:100vh; padding:16px }
+  .card { width:min(820px,100%) }
+
+  .graphhead { display:flex; justify-content:space-between; margin:22px 0 8px; color:#555; font-size:14px }
+  canvas { width:100%; height:130px; display:block; background:#242424; border-radius:10px }
+  .foot { color:#555; margin:8px 0 22px; font-size:14px }
+  .mono { font-family:ui-monospace,Consolas,monospace }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="graphhead">
+    <span>Tests finished per second</span>
+    <span class="mono" id="peak"></span>
+  </div>
+  <canvas id="graph" width="1640" height="260"></canvas>
+  <div class="foot mono" id="foot"></div>
+</div>
+
+<script>
+  // --- synthetic run: events are { t: ms, s: "p" | "f" } -------------------
+  const run = { events: [], total: 12400 };
+  let t = 0;
+  while (t < run.total) {
+    const x = t / run.total;
+    const rate = 48 * Math.exp(-Math.pow((x - 0.45) / 0.28, 2));
+    t += (1000 / Math.max(rate, 2)) * (0.7 + Math.random() * 0.6);
+    if (t < run.total) run.events.push({ t, s: "p" });
+  }
+  for (const at of [1400, 2600, 5200, 8100, 10200]) {
+    const e = run.events.find((e) => e.t > at);
+    if (e) e.s = "f";
+  }
+  run.events.sort((a, b) => a.t - b.t);
+
+  const $ = (id) => document.getElementById(id);
+  const g = $("graph"), ctx = g.getContext("2d");
+  const W = g.width, H = g.height, base = H - 6;
+  let ended = false;
+
+  function drawGraph(now, span) {
+    ctx.clearRect(0, 0, W, H);
+
+    // Bucket events into ~span/60 windows (min 150ms), then smooth over 3 buckets.
+    const WIN = Math.max(150, Math.round(span / 60)), nb = Math.ceil(span / WIN) + 1;
+    const raw = new Array(nb).fill(0);
+    for (const e of run.events) raw[Math.min(nb - 1, Math.floor(e.t / WIN))]++;
+    const rate = raw.map((_, i) => {
+      let a = 0, c = 0;
+      for (let k = i - 1; k <= i + 1; k++) if (raw[k] != null) { a += raw[k]; c++; }
+      return a / c * 1000 / WIN;
+    });
+
+    const peak = Math.max(1, ...rate);
+    $("peak").textContent = "peak " + Math.round(peak) + "/s";
+
+    const X = (i) => i / (nb - 1) * W, Y = (v) => base - v / peak * (H - 40);
+
+    // Points up to `now`, interpolating the partial bucket.
+    const lastI = Math.min(nb - 1, now / WIN);
+    const pts = [];
+    for (let i = 0; i <= Math.floor(lastI); i++) pts.push([X(i), Y(rate[i])]);
+    const fr = lastI - Math.floor(lastI);
+    if (fr > 0 && Math.floor(lastI) < nb - 1) {
+      const i = Math.floor(lastI);
+      pts.push([X(lastI), Y(rate[i] + (rate[i + 1] - rate[i]) * fr)]);
+    }
+
+    // Baseline.
+    ctx.strokeStyle = "#333"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, base); ctx.lineTo(W, base); ctx.stroke();
+
+    // Failure markers: red line to the baseline + an 8px square at the top.
+    ctx.strokeStyle = "rgba(255,64,64,.8)";
+    for (const e of run.events) {
+      if (e.s !== "f" || e.t > now) continue;
+      const x = e.t / span * W;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, base); ctx.stroke();
+      ctx.fillStyle = "#ff4040"; ctx.fillRect(x - 4, 0, 8, 8);
+    }
+
+    if (pts.length < 2) return;
+
+    // Quadratic-smoothed path through the points.
+    const path = () => {
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+        ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+      }
+      const p = pts[pts.length - 1]; ctx.lineTo(p[0], p[1]);
+    };
+
+    // Dotted area fill: an 8x8 tile with one 2x2 dot, repeated.
+    if (!drawGraph.ready) {
+      const c = document.createElement("canvas"); c.width = c.height = 8;
+      const d = c.getContext("2d");
+      d.fillStyle = "rgba(255,255,255,.35)"; d.fillRect(2, 2, 2, 2);
+      drawGraph.pat = ctx.createPattern(c, "repeat");
+      drawGraph.ready = true;
+    }
+    path(); ctx.lineTo(pts[pts.length - 1][0], base); ctx.lineTo(0, base); ctx.closePath();
+    ctx.fillStyle = drawGraph.pat; ctx.fill();
+
+    // White line.
+    path();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.stroke();
+
+    // Head: soft glow while running, then a plain dot.
+    const p = pts[pts.length - 1];
+    if (!ended || now < run.total) {
+      const grd = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 18);
+      grd.addColorStop(0, "rgba(255,255,255,.6)");
+      grd.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(p[0], p[1], 18, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, 7); ctx.fill();
+  }
+
+  function updateFoot(now) {
+    const done = run.events.filter((e) => e.t <= now).length;
+    const failed = run.events.filter((e) => e.t <= now && e.s === "f").length;
+    $("foot").textContent = `${done} / ${run.events.length} tests · 6 files` + (failed ? ` · ${failed} failed` : "");
+  }
+
+  // Replay the run over ~3s of real time.
+  const started = performance.now();
+  const duration = 3000;
+  function frame(clock) {
+    const progress = Math.min(1, (clock - started) / duration);
+    const now = progress * run.total;
+    drawGraph(now, run.total);
+    updateFoot(now);
+    if (progress < 1) requestAnimationFrame(frame);
+    else { ended = true; drawGraph(run.total, run.total); updateFoot(run.total); }
+  }
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run header — progress bar</title>
+<style>
+  :root {
+    --bg: #0b0b0d;
+    --surface: #111114;
+    --line: #26262b;
+    --ink: #f4f4f6;
+    --muted: #9a9aa3;
+    --track: #1f1f24;
+    --ai: #9b87f5;
+    --ok: #4ade80;
+    --radius: 999px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 32px 20px;
+    background: radial-gradient(120% 90% at 50% 0%, #17171c 0%, var(--bg) 60%);
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .card {
+    width: min(760px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+  }
+
+  /* The header row: identity on the left, progress pinned right. */
+  .run-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    min-height: 56px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .run-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+  .mark {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: #1c1c22;
+    border: 1px solid var(--line);
+    display: grid; place-items: center;
+    color: var(--ai);
+    font-size: 13px;
+    font-weight: 700;
+    flex: none;
+  }
+
+  .run-name {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .run-sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+
+  /* Progress block: stretches, never wraps the label. */
+  .progress-block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 180px;
+    max-width: 24rem;
+    margin-left: auto;
+  }
+
+  .track {
+    height: 8px;
+    flex: 1;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--track);
+  }
+
+  .fill {
+    height: 100%;
+    width: 0;
+    border-radius: var(--radius);
+    background: var(--ai);
+    transition: width .5s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .count {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .body { padding: 20px 16px 22px; }
+
+  .body p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  button {
+    font: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: #1a1a20;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px 12px;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+
+  button:hover { background: #22222a; border-color: #33333c; }
+  button:active { transform: scale(.97); }
+
+  @media (max-width: 560px) {
+    .progress-block { min-width: 100%; margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="run-header">
+      <div class="run-id">
+        <div class="mark">R</div>
+        <div>
+          <div class="run-name">resumexpert.ai</div>
+          <div class="run-sub">0 active · 1 planned agent</div>
+        </div>
+        <span class="chip"><span class="dot"></span>Completed</span>
+      </div>
+
+      <div class="progress-block">
+        <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-label="Cases resolved">
+          <div class="fill" id="fill"></div>
+        </div>
+        <span class="count" id="count">0/4 cases resolved</span>
+      </div>
+    </div>
+
+    <div class="body">
+      <p>Same geometry as the QASCADE run header: 8px pill track, purple fill, 0.5s width transition, and a fixed-width numeric label that never wraps.</p>
+      <div class="controls">
+        <button data-step="0">0 / 4</button>
+        <button data-step="1">1 / 4</button>
+        <button data-step="2">2 / 4</button>
+        <button data-step="3">3 / 4</button>
+        <button data-step="4">4 / 4</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const fill = document.getElementById("fill");
+  const count = document.getElementById("count");
+  const track = document.querySelector(".track");
+  const total = 4;
+
+  function setProgress(done) {
+    const percent = Math.round((done / total) * 100);
+    fill.style.width = percent + "%";
+    count.textContent = `${done}/${total} cases resolved`;
+    track.setAttribute("aria-valuenow", percent);
+  }
+
+  document.querySelectorAll("[data-step]").forEach((button) => {
+    button.addEventListener("click", () => setProgress(Number(button.dataset.step)));
+  });
+
+  // Animate in on load.
+  requestAnimationFrame(() => setProgress(4));
+</script>
+</body>
+</html>

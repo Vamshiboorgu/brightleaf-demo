@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test file strip — vitest-viz style</title>
+<style>
+  /* Values lifted from vitest-viz/src/template.html */
+  :root { --bg:#1c1c1c; --fg:#f2f2f2; --dim:#7d7d7d; --ok:#3dff6a; --bad:#ff4040; --pend:#383838; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.35 system-ui,sans-serif; display:grid; place-items:center; min-height:100vh; padding:16px }
+
+  .card { width:min(820px,100%) }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px }
+  .lead { display:flex; gap:14px; align-items:center }
+  .badge { width:40px; height:40px; border-radius:10px; background:#2a2a2a; display:grid; place-items:center; font-size:18px; color:var(--dim) }
+  .badge.ok { color:var(--ok) } .badge.bad { color:var(--bad) }
+  h1 { font-size:20px; font-weight:500; margin:0 }
+  .sub { color:var(--dim); font-size:14px; font-family:ui-monospace,Consolas,monospace }
+  .stats { text-align:right; color:var(--dim) }
+  .time { font-size:20px; color:var(--fg); font-variant-numeric:tabular-nums }
+  .stats i { color:var(--bad); font-style:normal }
+
+  .rows { display:grid; gap:14px; margin-top:22px }
+  .row { display:grid; grid-template-columns:minmax(120px,210px) 1fr 70px; gap:14px; align-items:center; transition:opacity .5s }
+  .row .name { font-family:ui-monospace,Consolas,monospace; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--dim) }
+  .row.live .name { color:var(--fg) }
+  .cells { display:flex; gap:3px; height:22px; overflow:hidden }
+  .cell { flex:1 1 0; max-width:7px; min-width:2px; border-radius:2px; background:var(--pend) }
+  .cell.p { background:var(--ok) } .cell.f { background:var(--bad); cursor:pointer } .cell.s { background:#6a6a6a }
+  .cell.sel { outline:2px solid #fff; outline-offset:1px }
+  .res { text-align:right; font-family:ui-monospace,Consolas,monospace; color:var(--dim); font-variant-numeric:tabular-nums }
+  .res.bad { color:var(--bad) }
+
+  .detail { margin-top:16px; background:#242424; border-radius:10px; padding:12px 14px; font-size:13px }
+  .detail[hidden] { display:none }
+  .detail b { color:var(--bad); font-weight:500 }
+  .detail pre { margin:8px 0 0; white-space:pre-wrap; word-break:break-word; color:var(--dim); font:12px/1.45 ui-monospace,Consolas,monospace }
+
+  footer { display:flex; gap:12px; align-items:center; margin-top:26px; color:#555; font-size:14px; flex-wrap:wrap }
+  button.ctl { background:#2a2a2a; color:var(--fg); border:0; border-radius:8px; padding:6px 12px; font:inherit; cursor:pointer }
+  button.ctl:hover { background:#333 }
+</style>
+</head>
+<body>
+<div class="card">
+  <header>
+    <div class="lead">
+      <div class="badge" id="badge">···</div>
+      <div><h1 id="title">Run results</h1><div class="sub" id="sub"></div></div>
+    </div>
+    <div class="stats">
+      <div class="time" id="time">—</div>
+      <div><i id="failed">0</i> failed · <span id="passed">0</span> passed</div>
+    </div>
+  </header>
+
+  <div class="rows" id="rows"></div>
+  <div class="detail" id="detail" hidden></div>
+
+  <footer>
+    <button class="ctl" id="replay">Replay run</button>
+    <span>Green passed · red failed (click one) · grey skipped · white outline is the selected case.</span>
+  </footer>
+</div>
+
+<script>
+  // p = passed, f = failed, s = skipped, . = pending
+  const files = [
+    ["hero.test.mjs",     "ppppppppfpppppppfpppppppppppppppppppppppppppppp"],
+    ["checkout.test.mjs", "ppppppppppppppppppppfppppppppppppppppppppppp"],
+    ["cart.test.mjs",     "pppppppppppppppppppppppppppppppppppppppppppp"],
+    ["auth.test.mjs",     "pppfpppppppppppppppppppppppfpppppppppppssssss"],
+    ["search.test.mjs",   "pppppppppppppppppppppppppppppppppppppppppppp"],
+  ];
+
+  const rowsEl = document.getElementById("rows");
+  const detail = document.getElementById("detail");
+  const badge = document.getElementById("badge");
+  const passedEl = document.getElementById("passed");
+  const failedEl = document.getElementById("failed");
+  const timeEl = document.getElementById("time");
+  const subEl = document.getElementById("sub");
+
+  const plan = []; // every cell in run order: { cell, code, name, index }
+  const totals = [];
+
+  files.forEach(([name, results], rowIndex) => {
+    const row = document.createElement("div");
+    row.className = "row" + (rowIndex === 0 ? " live" : "");
+
+    const label = document.createElement("div");
+    label.className = "name";
+    label.textContent = name;
+    label.title = name;
+
+    const cells = document.createElement("div");
+    cells.className = "cells";
+
+    [...results].forEach((code, index) => {
+      const cell = document.createElement("span");
+      cell.className = "cell";
+      cell.title = `${name} · case ${index + 1}`;
+      cell.addEventListener("click", () => {
+        if (cell.classList.contains("f")) showDetail(name, index);
+      });
+      cells.append(cell);
+      plan.push({ cell, code, name, index });
+    });
+
+    const fails = [...results].filter((c) => c === "f").length;
+    const res = document.createElement("div");
+    res.className = "res";
+    res.textContent = `${results.length}/${results.length}`;
+    if (fails) { res.classList.add("bad"); res.textContent = `${results.length - fails}/${results.length}`; }
+
+    row.append(label, cells, res);
+    rowsEl.append(row);
+    totals.push({ passed: results.length - fails, failed: fails, total: results.length });
+  });
+
+  const totalPassed = totals.reduce((n, t) => n + t.passed, 0);
+  const totalFailed = totals.reduce((n, t) => n + t.failed, 0);
+  subEl.textContent = `${files.length} files · ${totalPassed + totalFailed} cases`;
+  timeEl.textContent = "12.4s";
+
+  function showDetail(name, index) {
+    document.querySelectorAll(".cell.sel").forEach((c) => c.classList.remove("sel"));
+    const entry = plan.find((p) => p.name === name && p.index === index);
+    entry.cell.classList.add("sel");
+    detail.hidden = false;
+    detail.innerHTML = `<b>${name}</b> · case ${index + 1}<pre>AssertionError: expected 200 but received 500
+  at ${name}:${index + 1}:1
+  at processTicksAndRejections (node:internal/process/task_queues:95:5)</pre>`;
+  }
+
+  function setCounts(upto) {
+    let passed = 0, failed = 0;
+    for (let i = 0; i < upto; i++) {
+      if (plan[i].code === "p") passed++;
+      if (plan[i].code === "f") failed++;
+    }
+    passedEl.textContent = passed;
+    failedEl.textContent = failed;
+  }
+
+  let timer;
+  function replay() {
+    clearInterval(timer);
+    plan.forEach((p) => { p.cell.className = "cell"; });
+    detail.hidden = true;
+    badge.className = "badge";
+    badge.textContent = "···";
+    setCounts(0);
+    timeEl.textContent = "0.0s";
+
+    let index = 0;
+    timer = setInterval(() => {
+      if (index >= plan.length) {
+        clearInterval(timer);
+        badge.className = "badge " + (totalFailed ? "bad" : "ok");
+        badge.textContent = totalFailed ? "!" : "✓";
+        timeEl.textContent = "12.4s";
+        // Like vitest-viz: the first failure ends up selected.
+        const firstFail = plan.find((p) => p.code === "f");
+        if (firstFail) firstFail.cell.classList.add("sel");
+        return;
+      }
+      const entry = plan[index];
+      if (entry.code !== ".") entry.cell.classList.add(entry.code);
+      index++;
+      setCounts(index);
+      timeEl.textContent = ((index / plan.length) * 12.4).toFixed(1) + "s";
+    }, 12);
+  }
+
+  document.getElementById("replay").addEventListener("click", replay);
+  replay();
+</script>
+</body>
+</html>
